@@ -10,5 +10,5 @@ if __name__ == '__main__':
     get_city = get_city.title()
     print(f"{get_city}:")
     print(f"Current conditions: {weather_user.weather_main} ({weather_user.weather_description})")
-    print(f"Temps of: \n\t Average {weather_user.avg_temp}F\n\t Low {weather_user.min_temp}F\n\t High {weather_user.max_temp}F\n\t Feels Like {weather_user.feels_like_temp}F")
+    print(f"Temps of: \n\t Current Temp {weather_user.avg_temp}F\n\t Current Low {weather_user.min_temp}F\n\t Current High {weather_user.max_temp}F\n\t Currently Feels Like {weather_user.feels_like_temp}F")
     print(f"Sunrise: {weather_user.sunrise}\nSunset: {weather_user.sunset}")
