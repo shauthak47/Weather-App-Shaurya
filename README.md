@@ -1,0 +1,1 @@
+Creating a weather app, currently have barebones ideas, need to make it more applicable to outside use.
