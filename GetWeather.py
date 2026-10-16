@@ -12,13 +12,16 @@ class GetWeather:
     def __init__(self,city):
         self.city = city
         self.lat, self.long = self.get_coordinates(self.city)
+        
         self.weather = requests.get(URL,params={"lat":self.lat,"lon":self.long,"appid":API_KEY}).json()
         self.weather_main = self.get_weather_conditions()[0]
         self.weather_description = self.get_weather_conditions()[1]
-        self.avg_temp = self.get_temperatures_min_max_avg_feelslike()[0]
-        self.min_temp = self.get_temperatures_min_max_avg_feelslike()[1]
-        self.max_temp = self.get_temperatures_min_max_avg_feelslike()[2]
-        self.feels_like_temp = self.get_temperatures_min_max_avg_feelslike()[3]
+        
+        self.current_avg_temp = self.get_temperatures_min_max_avg_feelslike()[0]
+        self.current_min_temp = self.get_temperatures_min_max_avg_feelslike()[1]
+        self.current_max_temp = self.get_temperatures_min_max_avg_feelslike()[2]
+        self.current_feels_like_temp = self.get_temperatures_min_max_avg_feelslike()[3]
+        
         self.sunrise = self.convert_utc(self.weather.get("sys",{}).get("sunrise",""))
         self.sunset = self.convert_utc(self.weather.get("sys",{}).get("sunset",""))
 
