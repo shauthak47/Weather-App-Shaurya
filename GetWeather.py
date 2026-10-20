@@ -1,6 +1,7 @@
 import requests
 from geopy.geocoders import Nominatim
 from datetime import datetime as dt
+from datetime import timedelta,timezone
 from zoneinfo import ZoneInfo
 import os
 
@@ -38,8 +39,10 @@ class GetWeather:
         # Adjust sunrise and sunset to the selected city's local timezone.
         # Check for multiple cities with the same name when resolving coordinates,
         # and use state/country details to select the intended city and timezone.
+        timezone_offset = int(self.weather.get("timezone",{}))
         convert_int = int(time)
-        converted_time = dt.fromtimestamp(convert_int,ZoneInfo("America/New_York"))
+        target_offset = timezone(timedelta(hours = (int(timezone_offset/3600))))
+        converted_time = dt.fromtimestamp(convert_int,tz = target_offset)
         formatted_time = converted_time.strftime("%I:%M %p %Z")
         return formatted_time
 
