@@ -41,7 +41,8 @@ class GetWeather:
         # and use state/country details to select the intended city and timezone.
         timezone_offset = int(self.weather.get("timezone",{}))
         convert_int = int(time)
-        target_offset = timezone(timedelta(hours = (int(timezone_offset/3600))))
+        #ERROR IN TIME CONVERSION, for cities with minutes in conversion, it is rounding down, fix it!
+        target_offset = timezone(timedelta(hours = (timezone_offset/3600)))
         converted_time = dt.fromtimestamp(convert_int,tz = target_offset)
         formatted_time = converted_time.strftime("%I:%M %p %Z")
         return formatted_time
