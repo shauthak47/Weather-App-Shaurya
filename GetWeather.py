@@ -28,14 +28,15 @@ class GetWeather:
 
     def get_coordinates(self,city):    
         geolocator = Nominatim(user_agent="location_checker")
-        location = geolocator.geocode(city)
+        location = geolocator.geocode(city,exactly_one=False)
+        if len(location) > 1:
+            for x in location:
+                print(x)
+            user_specify = input("Please specify city:")
+            location = geolocator.geocode(user_specify)
         return location.latitude, location.longitude
 
     def convert_utc(self,time):
-        # TODO next time:
-        # Adjust sunrise and sunset to the selected city's local timezone.
-        # Check for multiple cities with the same name when resolving coordinates,
-        # and use state/country details to select the intended city and timezone.
         timezone_offset = int(self.weather.get("timezone",{}))
         convert_int = int(time)
         #ERROR IN TIME CONVERSION, for cities with minutes in conversion, it is rounding down, fix it!
