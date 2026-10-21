@@ -14,7 +14,7 @@ class GetWeather:
         self.city = city
         self.lat, self.long = self.get_coordinates(self.city)
         
-        self.weather = requests.get(URL,params={"lat":self.lat,"lon":self.long,"appid":API_KEY}).json()
+        self.weather = requests.get(URL,params={"lat":self.lat,"lon":self.long,"appid":API_KEY,"units":"imperial"}).json()
         self.weather_main = self.get_weather_conditions()[0]
         self.weather_description = self.get_weather_conditions()[1]
         
@@ -31,9 +31,6 @@ class GetWeather:
         location = geolocator.geocode(city)
         return location.latitude, location.longitude
 
-    def to_fahrenheit (self,temp):
-        return (temp - 273.15) * 9/5 + 32
-
     def convert_utc(self,time):
         # TODO next time:
         # Adjust sunrise and sunset to the selected city's local timezone.
@@ -43,20 +40,20 @@ class GetWeather:
         convert_int = int(time)
         #ERROR IN TIME CONVERSION, for cities with minutes in conversion, it is rounding down, fix it!
         target_offset = timezone(timedelta(hours = (timezone_offset/3600)))
-        converted_time = dt.fromtimestamp(convert_int,tz = target_offset)
+        converted_time = dt.fromtimestamp(convert_int,tz = (target_offset))
         formatted_time = converted_time.strftime("%I:%M %p %Z")
         return formatted_time
 
     def get_weather_conditions(self):
         return self.weather.get("weather",{})[0].get("main",""),self.weather.get("weather",{})[0].get("description","")
-    
+
     def get_temperatures_min_max_avg_feelslike(self):
-        feels_like = f"{self.to_fahrenheit(self.weather.get("main",{}).get("feels_like","")):.1f}"
-        avg_temp = f"{self.to_fahrenheit(self.weather.get("main",{}).get("temp","")):.1f}"
-        min_temp = f"{self.to_fahrenheit(self.weather.get("main",{}).get("temp_min","")):.1f}"
-        max_temp = f"{self.to_fahrenheit(self.weather.get("main",{}).get("temp_max","")):.1f}"
-        return avg_temp,min_temp,max_temp,feels_like
-        
+            feels_like = f"{self.weather.get("main",{}).get("feels_like",""):.1f}"
+            avg_temp = f"{self.weather.get("main",{}).get("temp",""):.1f}"
+            min_temp = f"{self.weather.get("main",{}).get("temp_min",""):.1f}"
+            max_temp = f"{self.weather.get("main",{}).get("temp_max",""):.1f}"
+            return avg_temp,min_temp,max_temp,feels_like
+
 if __name__ == "__main__":
     test_weather = GetWeather("Glastonbury")
     print(test_weather.sunrise)
