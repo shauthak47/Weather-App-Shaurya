@@ -14,7 +14,7 @@ if __name__ == '__main__':
     except requests.exceptions.ConnectionError:
         print("Could not establish a stable connection, please check internet connect or try again later.")
     except requests.exceptions.HTTPError as e:
-        print(f"Weather service returned error {e}.")
+        print(f"Weather service returned error {e.response.status_code}.")
     except requests.exceptions.RequestException:
         print("The weather request failed.")
     else:

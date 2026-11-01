@@ -29,11 +29,15 @@ class GetWeather:
     def get_coordinates(self,city):    
         geolocator = Nominatim(user_agent="location_checker")
         location = geolocator.geocode(city,exactly_one=False)
+        if not location:
+            raise ValueError(f"No location found for {self.city}")
         if len(location) > 1:
             for x in location:
                 print(x)
             user_specify = input("Please specify city:")
             location = geolocator.geocode(user_specify)
+            if not location:
+                raise ValueError(f"No location found for {self.city}")
         else:
             location = location[0]
         return location.latitude, location.longitude
@@ -55,6 +59,6 @@ class GetWeather:
             min_temp = self.weather.get("main",{}).get("temp_min","")
             max_temp = self.weather.get("main",{}).get("temp_max","")
             return avg_temp,min_temp,max_temp,feels_like
-
 if __name__ == "__main__":
-    test_weather = GetWeather("Newport News")
+    pass
+    
