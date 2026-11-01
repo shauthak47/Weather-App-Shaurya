@@ -2,26 +2,26 @@ import requests
 from geopy.geocoders import Nominatim
 from datetime import datetime as dt
 from datetime import timedelta,timezone
-from zoneinfo import ZoneInfo
 import os
 
 API_KEY = os.environ["OPENWEATHER_API_KEY"]
 URL = "https://api.openweathermap.org/data/2.5/weather"
 
 class GetWeather:
-    #Split consructors into methods that return the code, makes more sense and makes the code more readable.
     def __init__(self,city):
         self.city = city
         self.lat, self.long = self.get_coordinates(self.city)
+        response = requests.get(URL,params={"lat":self.lat,"lon":self.long,"appid":API_KEY,"units":"imperial"},timeout=10)
+        response.raise_for_status()
+        self.weather = response.json()
+        self.weather_main, self.weather_description = self.get_weather_conditions()
         
-        self.weather = requests.get(URL,params={"lat":self.lat,"lon":self.long,"appid":API_KEY,"units":"imperial"}).json()
-        self.weather_main = self.get_weather_conditions()[0]
-        self.weather_description = self.get_weather_conditions()[1]
-        
-        self.current_avg_temp = self.get_temperatures_min_max_avg_feelslike()[0]
-        self.current_min_temp = self.get_temperatures_min_max_avg_feelslike()[1]
-        self.current_max_temp = self.get_temperatures_min_max_avg_feelslike()[2]
-        self.current_feels_like_temp = self.get_temperatures_min_max_avg_feelslike()[3]
+        (
+            self.current_temp,
+            self.current_min_temp,
+            self.current_max_temp,
+            self.current_feels_like_temp
+        ) = self.get_temperatures_min_max_avg_feelslike()
         
         self.sunrise = self.convert_utc(self.weather.get("sys",{}).get("sunrise",""))
         self.sunset = self.convert_utc(self.weather.get("sys",{}).get("sunset",""))
@@ -34,13 +34,14 @@ class GetWeather:
                 print(x)
             user_specify = input("Please specify city:")
             location = geolocator.geocode(user_specify)
+        else:
+            location = location[0]
         return location.latitude, location.longitude
 
     def convert_utc(self,time):
         timezone_offset = int(self.weather.get("timezone",{}))
         convert_int = int(time)
-        #ERROR IN TIME CONVERSION, for cities with minutes in conversion, it is rounding down, fix it!
-        target_offset = timezone(timedelta(hours = (timezone_offset/3600)))
+        target_offset = timezone(timedelta(seconds = (timezone_offset)))
         converted_time = dt.fromtimestamp(convert_int,tz = (target_offset))
         formatted_time = converted_time.strftime("%I:%M %p %Z")
         return formatted_time
@@ -49,12 +50,11 @@ class GetWeather:
         return self.weather.get("weather",{})[0].get("main",""),self.weather.get("weather",{})[0].get("description","")
 
     def get_temperatures_min_max_avg_feelslike(self):
-            feels_like = f"{self.weather.get("main",{}).get("feels_like",""):.1f}"
-            avg_temp = f"{self.weather.get("main",{}).get("temp",""):.1f}"
-            min_temp = f"{self.weather.get("main",{}).get("temp_min",""):.1f}"
-            max_temp = f"{self.weather.get("main",{}).get("temp_max",""):.1f}"
+            feels_like = self.weather.get("main",{}).get("feels_like","")
+            avg_temp = self.weather.get("main",{}).get("temp","")
+            min_temp = self.weather.get("main",{}).get("temp_min","")
+            max_temp = self.weather.get("main",{}).get("temp_max","")
             return avg_temp,min_temp,max_temp,feels_like
 
 if __name__ == "__main__":
-    test_weather = GetWeather("Glastonbury")
-    print(test_weather.sunrise)
+    test_weather = GetWeather("Newport News")
